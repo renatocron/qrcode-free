@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Gerador de QR Code gratuito. Sem anúncios, sem rastreamento, sem servidor — tudo funciona no seu navegador.">
+<title>Gerador de QR Code — grátis, sem anúncios, 100% local</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>▦</text></svg>">
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --text: #1a1d21;
+    --muted: #5f6670;
+    --border: #d9dde3;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --accent-text: #ffffff;
+    --input-bg: #ffffff;
+    --qr-bg: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #101317;
+      --card: #1a1f26;
+      --text: #e8eaed;
+      --muted: #9aa3ad;
+      --border: #2e353e;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --accent-text: #ffffff;
+      --input-bg: #12161b;
+      --qr-bg: #ffffff;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem;
+  }
+  main {
+    width: 100%;
+    max-width: 30rem;
+  }
+  h1 {
+    font-size: 1.5rem;
+    text-align: center;
+    margin-bottom: .35rem;
+  }
+  .tagline {
+    text-align: center;
+    color: var(--muted);
+    font-size: .9rem;
+    margin-bottom: 1.5rem;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+  }
+  label {
+    display: block;
+    font-size: .85rem;
+    font-weight: 600;
+    margin-bottom: .4rem;
+  }
+  input[type="text"] {
+    width: 100%;
+    padding: .7rem .8rem;
+    font-size: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--input-bg);
+    color: var(--text);
+    outline: none;
+  }
+  input[type="text"]:focus {
+    border-color: var(--accent);
+  }
+  .options {
+    display: flex;
+    gap: .75rem;
+    margin-top: .9rem;
+  }
+  .options > div { flex: 1; }
+  select {
+    width: 100%;
+    padding: .5rem .6rem;
+    font-size: .9rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--input-bg);
+    color: var(--text);
+  }
+  #qr-wrap {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 1.25rem;
+  }
+  #qr-wrap.visible { display: flex; }
+  #qr-box {
+    background: var(--qr-bg);
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    line-height: 0;
+  }
+  #qr-box canvas {
+    width: 260px;
+    height: 260px;
+    image-rendering: pixelated;
+  }
+  .actions {
+    display: flex;
+    gap: .6rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  button {
+    padding: .55rem 1rem;
+    font-size: .9rem;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--card);
+    color: var(--text);
+    cursor: pointer;
+  }
+  button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-text);
+  }
+  button.primary:hover { background: var(--accent-hover); }
+  button:hover { border-color: var(--accent); }
+  .error {
+    display: none;
+    color: #dc2626;
+    font-size: .85rem;
+    margin-top: .6rem;
+  }
+  .error.visible { display: block; }
+  footer {
+    margin-top: 2rem;
+    font-size: .8rem;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.6;
+  }
+  footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>▦ Gerador de QR Code</h1>
+  <p class="tagline">Sem anúncios. Sem rastreamento. Nada sai do seu navegador.</p>
+
+  <div class="card">
+    <label for="link">Link ou texto</label>
+    <input type="text" id="link" value="https://espiraldavida.com.br/" placeholder="https://exemplo.com.br" autofocus autocomplete="off" spellcheck="false">
+
+    <div class="options">
+      <div>
+        <label for="size">Tamanho</label>
+        <select id="size">
+          <option value="256">256 px</option>
+          <option value="512" selected>512 px</option>
+          <option value="1024">1024 px</option>
+          <option value="2048">2048 px</option>
+        </select>
+      </div>
+      <div>
+        <label for="ecl">Correção de erros</label>
+        <select id="ecl">
+          <option value="L">Baixa (7%)</option>
+          <option value="M" selected>Média (15%)</option>
+          <option value="Q">Alta (25%)</option>
+          <option value="H">Máxima (30%)</option>
+        </select>
+      </div>
+    </div>
+
+    <p class="error" id="error">O texto é longo demais para caber em um QR Code.</p>
+
+    <div id="qr-wrap">
+      <div id="qr-box"><canvas id="qr-canvas"></canvas></div>
+      <div class="actions">
+        <button class="primary" id="download-png">Baixar PNG</button>
+        <button id="download-svg">Baixar SVG</button>
+        <button id="copy-png">Copiar imagem</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>O QR Code é gerado inteiramente no seu dispositivo — a página não faz nenhuma requisição externa.</p>
+    <p>Usa a biblioteca <a href="https://github.com/kazuhikoarase/qrcode-generator">qrcode-generator</a> (licença MIT). "QR Code" é marca registrada da DENSO WAVE.</p>
+  </footer>
+</main>
+
+<script src="qrcode.js"></script>
+<script>
+(function () {
+  var linkInput = document.getElementById('link');
+  var sizeSelect = document.getElementById('size');
+  var eclSelect = document.getElementById('ecl');
+  var qrWrap = document.getElementById('qr-wrap');
+  var canvas = document.getElementById('qr-canvas');
+  var errorEl = document.getElementById('error');
+  var currentQr = null;
+
+  function render() {
+    var text = linkInput.value.trim();
+    errorEl.classList.remove('visible');
+    if (!text) {
+      qrWrap.classList.remove('visible');
+      currentQr = null;
+      return;
+    }
+    try {
+      // typeNumber 0 = auto-detect smallest version that fits
+      var qr = qrcode(0, eclSelect.value);
+      qr.addData(text);
+      qr.make();
+      currentQr = qr;
+    } catch (e) {
+      qrWrap.classList.remove('visible');
+      errorEl.classList.add('visible');
+      currentQr = null;
+      return;
+    }
+    drawCanvas(currentQr, parseInt(sizeSelect.value, 10));
+    qrWrap.classList.add('visible');
+  }
+
+  function drawCanvas(qr, size) {
+    var count = qr.getModuleCount();
+    var quiet = 4; // quiet zone, in modules
+    var total = count + quiet * 2;
+    var scale = Math.max(1, Math.floor(size / total));
+    var px = total * scale;
+    canvas.width = px;
+    canvas.height = px;
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, px, px);
+    ctx.fillStyle = '#000000';
+    for (var r = 0; r < count; r++) {
+      for (var c = 0; c < count; c++) {
+        if (qr.isDark(r, c)) {
+          ctx.fillRect((c + quiet) * scale, (r + quiet) * scale, scale, scale);
+        }
+      }
+    }
+  }
+
+  function filename(ext) {
+    var text = linkInput.value.trim();
+    var slug = text.replace(/^https?:\/\//, '').replace(/[^a-zA-Z0-9.-]+/g, '_').slice(0, 40) || 'qrcode';
+    return 'qr_' + slug + '.' + ext;
+  }
+
+  function downloadPng() {
+    if (!currentQr) return;
+    var a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = filename('png');
+    a.click();
+  }
+
+  function downloadSvg() {
+    if (!currentQr) return;
+    var svg = currentQr.createSvgTag({ cellSize: 8, margin: 32, scalable: true });
+    var blob = new Blob([svg], { type: 'image/svg+xml' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename('svg');
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function copyPng() {
+    if (!currentQr || !navigator.clipboard || !window.ClipboardItem) return;
+    canvas.toBlob(function (blob) {
+      navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(function () {
+        var btn = document.getElementById('copy-png');
+        var old = btn.textContent;
+        btn.textContent = 'Copiado!';
+        setTimeout(function () { btn.textContent = old; }, 1500);
+      });
+    });
+  }
+
+  linkInput.addEventListener('input', render);
+  sizeSelect.addEventListener('change', render);
+  eclSelect.addEventListener('change', render);
+  document.getElementById('download-png').addEventListener('click', downloadPng);
+  document.getElementById('download-svg').addEventListener('click', downloadSvg);
+  document.getElementById('copy-png').addEventListener('click', copyPng);
+
+  render();
+})();
+</script>
+</body>
+</html>
